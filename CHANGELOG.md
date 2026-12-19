@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Update bundled SQLite and use Jiff for UTC timestamps. Existing databases retain the same RFC 3339 timestamp format.
 - Return MCP tool failures with `isError` inside the tool result for memory saves
   and session summaries.
 - Preserve colons in exported Markdown keys during import, keeping distinct keys

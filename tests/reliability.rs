@@ -263,3 +263,18 @@ fn concurrent_readers_and_writers_do_not_deadlock() {
     let all = db.list_all(Some("worker")).unwrap();
     assert_eq!(all.len(), 50);
 }
+
+#[test]
+fn memory_and_session_timestamps_keep_rfc3339_utc_offsets() {
+    let temp = TempDir::new().unwrap();
+    let mut db = MemoryDb::open(temp.path()).unwrap();
+    db.save_memory("decision", "clock", "Use UTC", &[], false)
+        .unwrap();
+    db.record_session("test", "Store timestamps", &[]).unwrap();
+    let item = db.list_all(None).unwrap().pop().unwrap();
+    let session = db.get_recent_sessions(1).unwrap().pop().unwrap();
+    for value in [item.created_at, item.updated_at, session.timestamp] {
+        assert!(value.ends_with("+00:00"), "{value}");
+        assert!(value.parse::<jiff::Timestamp>().is_ok(), "{value}");
+    }
+}

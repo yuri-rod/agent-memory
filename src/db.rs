@@ -1,8 +1,14 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use rusqlite::{params, Connection, Result};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
+
+fn current_timestamp() -> String {
+    Timestamp::now()
+        .strftime("%Y-%m-%dT%H:%M:%S%.f+00:00")
+        .to_string()
+}
 
 pub const MAX_KEY_BYTES: usize = 256;
 pub const MAX_CONTENT_BYTES: usize = 64 * 1024; // 64 KiB
@@ -225,7 +231,7 @@ impl MemoryDb {
             ))));
         }
 
-        let now = Utc::now().to_rfc3339();
+        let now = current_timestamp();
         let tags_str = tags.join(",");
         let pinned_int = if pinned { 1 } else { 0 };
 
@@ -307,7 +313,7 @@ impl MemoryDb {
             ))));
         }
 
-        let now = Utc::now().to_rfc3339();
+        let now = current_timestamp();
         let files_str = files.join(",");
 
         self.conn.execute(
